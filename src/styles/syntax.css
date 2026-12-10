@@ -1,0 +1,45 @@
+/* Syntax highlighting adjustments for Shiki output (Astro `astro-code` class). */
+
+.astro-code,
+pre.astro-code {
+  background-color: var(--code-bg) !important;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem !important;
+  overflow-x: auto;
+  line-height: 1.55;
+  font-size: 0.86rem;
+  tab-size: 2;
+}
+
+.code-block .astro-code,
+.code-block pre.astro-code {
+  border: 0;
+  border-radius: 0;
+  padding: 1rem !important;
+}
+
+.astro-code code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Keep token colors readable against the paper background. */
+.astro-code span {
+  background-color: transparent !important;
+}
+
+/* Code is rendered with two Shiki themes; pick the one matching the page theme. */
+:root[data-theme="dark"] .astro-code,
+:root[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .astro-code,
+  :root:not([data-theme="light"]) .astro-code span {
+    color: var(--shiki-dark) !important;
+  }
+}
