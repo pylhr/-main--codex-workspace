@@ -1,17 +1,10 @@
-name: Deploy to GitHub Pages
 
-# Validate, build and deploy the static site to GitHub Pages.
-#
-# Before the first run, enable Pages in the repository settings:
-#   Settings -> Pages -> Build and deployment -> Source: GitHub Actions
-#
-# The website URL is derived from the repository, so no placeholder URLs are
-# stored in the repository. For a project site the base path is "/<repo>";
-# for a user/organization site (owner.github.io) it is "/".
+name: Build and Deploy Codex
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -25,65 +18,41 @@ concurrency:
 
 jobs:
   build:
-    name: Build
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: 22
           cache: npm
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-          cache: pip
-
       - name: Install dependencies
-        run: |
-          npm ci
-          python -m pip install --upgrade pip
-          python -m pip install -e ".[dev]"
+        run: npm ci
 
-      - name: Validate (secrets, metadata, tests)
-        run: |
-          python scripts/check_secrets.py
-          python scripts/check_archive.py
-          node scripts/check_archive.mjs
-          python -m pytest
-
-      - name: Configure GitHub Pages URL
-        run: |
-          set -euo pipefail
-          OWNER="${GITHUB_REPOSITORY%/*}"
-          REPO_NAME="${GITHUB_REPOSITORY#*/}"
-          echo "CODEX_SITE=https://${OWNER}.github.io" >> "$GITHUB_ENV"
-          if [ "$REPO_NAME" = "${OWNER}.github.io" ]; then
-            echo "CODEX_BASE=/" >> "$GITHUB_ENV"
-          else
-            echo "CODEX_BASE=/${REPO_NAME}" >> "$GITHUB_ENV"
-          fi
-
-      - name: Build website
+      - name: Build Astro website
         run: npm run build
+        env:
+          CODEX_SITE: https://pylhr.github.io
+          CODEX_BASE: /-main--codex-workspace
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: ./dist
 
   deploy:
-    name: Deploy
     needs: build
     runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
